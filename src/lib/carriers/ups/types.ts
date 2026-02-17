@@ -1,3 +1,19 @@
+export type UPSElementIdentifier = {
+  Code?: string | null;
+  Value?: string | null;
+};
+
+export type UPSElementLevelInformation = {
+  Level?: string;
+  ElementIdentifier?: UPSElementIdentifier[];
+};
+
+export type UPSAlertDetail = {
+  Code?: string;
+  Description?: string;
+  ElementLevelInformation?: UPSElementLevelInformation;
+};
+
 export type UPSAuthToken = {
   token_type: string;
   issued_at: string;
@@ -77,12 +93,79 @@ export type UPSRatedPackage = {
   TotalCharges?: { CurrencyCode?: string; MonetaryValue?: string };
   Weight?: string;
   BillingWeight?: { UnitOfMeasurement?: UPSUnitOfMeasurement; Weight?: string };
+  Accessorial?: Array<{ Code?: string | null; Description?: string | null }>;
+  ItemizedCharges?: Array<{
+    Code?: string | null;
+    Description?: string | null;
+    CurrencyCode?: string | null;
+    MonetaryValue?: string | null;
+    SubType?: string | null;
+  }>;
+  NegotiatedCharges?: UPSNegotiatedCharges;
+  SimpleRate?: { Code?: string };
+  RateModifier?: Array<{
+    ModifierType?: string | null;
+    ModifierDesc?: string | null;
+    Amount?: string | null;
+  }>;
+};
+
+export type UPSFRSCharge = {
+  CurrencyCode?: string;
+  MonetaryValue?: string;
+};
+
+export type UPSFreightDensityRate = {
+  Density?: string;
+  TotalCubicFeet?: string;
+};
+
+export type UPSHandlingUnit = {
+  Quantity?: string;
+  Type?: { Code?: string | null; Description?: string | null };
+  Dimensions?: {
+    UnitOfMeasurement?: string | null;
+    Length?: string | null;
+    Width?: string | null;
+    Height?: string | null;
+  };
+  AdjustedHeight?: { Value?: string | null; UnitOfMeasurement?: string | null };
+};
+
+export type UPSFRSShipmentData = {
+  TransportationCharges?: {
+    GrossCharge?: UPSFRSCharge;
+    DiscountAmount?: UPSFRSCharge;
+    DiscountPercentage?: string;
+    NetCharge?: UPSFRSCharge;
+  };
+  FreightDensityRate?: UPSFreightDensityRate;
+  HandlingUnits?: UPSHandlingUnit[];
+};
+
+export type UPSNegotiatedCharges = {
+  RateModifier?: Array<{
+    ModifierType?: string | null;
+    ModifierDesc?: string | null;
+    Amount?: string | null;
+  } | null>;
+  ItemizedCharges?: Array<{
+    Code?: string | null;
+    Description?: string | null;
+    CurrencyCode?: string | null;
+    MonetaryValue?: string | null;
+    SubType?: string | null;
+  } | null>;
 };
 
 export type UPSRatedShipment = {
   Disclaimer?: Array<{ Code?: string; Description?: string }>;
   Service?: { Code?: string; Description?: string };
+  RateChart?: string;
   Zone?: string;
+  RatedShipmentAlert?: Array<{ Code?: string; Description?: string }>;
+  BillableWeightCalculationMethod?: string;
+  RatingMethod?: string;
   BillingWeight?: { UnitOfMeasurement?: UPSUnitOfMeasurement; Weight?: string };
   TransportationCharges?: { CurrencyCode?: string; MonetaryValue?: string };
   BaseServiceCharge?: { CurrencyCode?: string; MonetaryValue?: string };
@@ -93,6 +176,9 @@ export type UPSRatedShipment = {
     MonetaryValue?: string;
     SubType?: string;
   }>;
+  FRSShipmentData?: UPSFRSShipmentData;
+  ServiceOptionsCharges?: { CurrencyCode?: string; MonetaryValue?: string };
+  TaxCharges?: Array<{ Type?: string; MonetaryValue?: string }>;
   TotalCharges?: { CurrencyCode?: string; MonetaryValue?: string };
   TotalChargesWithTaxes?: { CurrencyCode?: string; MonetaryValue?: string };
   NegotiatedRateCharges?: {
@@ -106,11 +192,19 @@ export type UPSRatedShipment = {
       CurrencyCode?: string;
       MonetaryValue?: string;
     }>;
+    RateModifier?: Array<{
+      ModifierType?: string;
+      ModifierDesc?: string;
+      Amount?: string;
+    }>;
+    TaxCharges?: Array<{ Type?: string; MonetaryValue?: string }>;
     TotalCharge?: { CurrencyCode?: string; MonetaryValue?: string };
+    TotalChargesWithTaxes?: { CurrencyCode?: string; MonetaryValue?: string };
   };
   RatedPackage?: UPSRatedPackage[];
   TimeInTransit?: UPSTimeInTransit;
   GuaranteedDelivery?: UPSGuaranteedDelivery;
+  RoarRatedIndicator?: string;
 };
 
 export type UPSTimeInTransit = {
@@ -142,6 +236,7 @@ export type UPSRateResponse = {
     Response?: {
       ResponseStatus?: UPSResponseStatus;
       Alert?: Array<{ Code?: string; Description?: string }>;
+      AlertDetail?: UPSAlertDetail[];
       TransactionReference?: { CustomerContext?: string };
     };
     RatedShipment?: UPSRatedShipment[];

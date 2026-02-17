@@ -160,6 +160,14 @@ export function mapUPSResponseToRateResponse(
     };
   });
 
+  const alerts = [
+    ...(response.RateResponse?.Response?.Alert || []),
+    ...(response.RateResponse?.Response?.AlertDetail?.map((d) => ({
+      Code: d.Code,
+      Description: d.Description,
+    })) || []),
+  ];
+
   return {
     transactionReference,
     status: response.RateResponse?.Response?.ResponseStatus
@@ -168,7 +176,7 @@ export function mapUPSResponseToRateResponse(
           message: response.RateResponse.Response.ResponseStatus.Description,
         }
       : undefined,
-    alerts: response.RateResponse?.Response?.Alert,
+    alerts,
     ratedShipments,
   };
 }

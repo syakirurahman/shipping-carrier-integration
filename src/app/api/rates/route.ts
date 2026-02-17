@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { RateRequest, RateResponse } from "@/lib/types/shipping";
+import { RateRequestSchema } from "@/lib/schemas/shipping";
 import {
   getCarrierProvider,
   getAllActiveProviders,
@@ -9,14 +10,17 @@ import "@/mocks/server";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const rateRequest: RateRequest = body;
 
-    if (!rateRequest.shipment) {
+    const parsed = RateRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      console.error("Validation error:", parsed.error);
       return NextResponse.json(
-        { error: "Missing shipment data" },
+        { error: "Invalid request body", issues: parsed.error.issues },
         { status: 400 },
       );
     }
+
+    const rateRequest: RateRequest = parsed.data;
 
     let providerIds = rateRequest.providerIds;
     if (!providerIds || providerIds.length === 0) {

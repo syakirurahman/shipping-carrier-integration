@@ -45,6 +45,16 @@ export const upsHandlers = [
             Code: "1",
             Description: "Success",
           },
+          AlertDetail: [
+            {
+              Code: "100",
+              Description: "Mock alert detail",
+              ElementLevelInformation: {
+                Level: "Shipment",
+                ElementIdentifier: [{ Code: null, Value: null }],
+              },
+            },
+          ],
           TransactionReference: {
             CustomerContext:
               body.RateRequest?.Request?.TransactionReference
@@ -59,7 +69,13 @@ export const upsHandlers = [
               Description:
                 body.RateRequest?.Shipment?.Service?.Description || "Ground",
             },
+            RateChart: "default",
             Zone: "1",
+            RatedShipmentAlert: [
+              { Code: "200", Description: "Mock rated shipment alert" },
+            ],
+            BillableWeightCalculationMethod: "Standard",
+            RatingMethod: "List",
             BillingWeight: {
               UnitOfMeasurement: {
                 Code: "LBS",
@@ -77,6 +93,23 @@ export const upsHandlers = [
               CurrencyCode: "USD",
               MonetaryValue: "25.50",
             },
+            ServiceOptionsCharges: {
+              CurrencyCode: "USD",
+              MonetaryValue: "0.00",
+            },
+            TaxCharges: [{ Type: "GST", MonetaryValue: "0.00" }],
+            TotalChargesWithTaxes: {
+              CurrencyCode: "USD",
+              MonetaryValue: "25.50",
+            },
+            NegotiatedRateCharges: {
+              TotalCharge: { CurrencyCode: "USD", MonetaryValue: "25.50" },
+              TotalChargesWithTaxes: {
+                CurrencyCode: "USD",
+                MonetaryValue: "25.50",
+              },
+            },
+            FRSShipmentData: {},
             TotalCharges: {
               CurrencyCode: "USD",
               MonetaryValue: "25.50",
@@ -105,6 +138,7 @@ export const upsHandlers = [
                 .toISOString()
                 .split("T")[0],
             },
+            RoarRatedIndicator: "N",
           },
         ],
       },
