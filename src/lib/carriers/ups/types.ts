@@ -243,4 +243,15 @@ export type UPSRateResponse = {
   };
 };
 
+export type UPSError = {
+  code: string;
+  message: string;
+};
+
+export type UPSErrorResponse = {
+  response: {
+    errors: UPSError[];
+  };
+};
+
 export default {} as unknown;
