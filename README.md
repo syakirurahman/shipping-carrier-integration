@@ -93,10 +93,20 @@ curl -X POST http://localhost:3000/api/rates \
   "transactionReference": "TXN-001",
   "ratedShipments": [
     {
-      "carrierId": "ups",
-      "service": "Ground",
-      "price": { "amount": 15.5, "currency": "USD" },
-      "estimatedDelivery": "2025-02-20"
+      "providerId": "ups",
+      "service": { "code": "03", "description": "Ground" },
+      "totalCharges": { "currency": "USD", "value": "25.50" },
+      "timeInTransit": {
+        "pickupDate": "2026-02-17",
+        "estimatedArrivalDate": "2026-02-20",
+        "businessDaysInTransit": 3,
+        "serviceSummary": "Ground"
+      },
+      "guaranteedDelivery": {
+        "businessDaysInTransit": 3,
+        "scheduledDeliveryDate": "2026-02-20",
+        "isGuaranteed": true
+      }
     }
   ]
 }
