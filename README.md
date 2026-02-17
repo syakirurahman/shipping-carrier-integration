@@ -1,36 +1,148 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shipping Carrier Integration Service
+
+A TypeScript backend service that provides a unified interface for fetching shipping rates from multiple carriers (UPS, FedEx, etc.).
+
+## Overview
+
+This service abstracts carrier APIs so your application can:
+
+- Query shipping rates from multiple carriers with a single API endpoint
+- Transparently manage carrier authentication (OAuth 2.0 tokens with caching)
+- Easily add new carriers without changing existing code
+- Handle errors gracefully with structured responses
+
+## Implementation
+
+✅ Rate API endpoint (`POST /api/rates`)  
+✅ OAuth 2.0 token management with Redis caching  
+✅ Extensible carrier factory pattern  
+✅ Type-safe request/response handling with Zod validation  
+✅ Structured error handling  
+✅ Integration tests with mocked HTTP responses
+
+## Project Structure
+
+```
+src/
+├── app/api/rates/route.ts            # POST /api/rates endpoint
+├── lib/
+│   ├── carriers/
+│   │   ├── factory.ts                # Carrier registry
+│   │   ├── ups/                      # UPS implementation
+│   │   └── fedex/                    # FedEx implementation
+│   ├── types/                        # Domain & carrier types
+│   ├── schemas/                      # Zod validation
+│   ├── errors.ts                     # Error classes
+│   ├── logger.ts                     # Request logging
+│   └── redis.ts                      # Token caching
+├── mocks/                            # MSW stubbed APIs
+└── tests/                            # Integration tests
+```
 
 ## Getting Started
 
-First, run the development server:
+### Install Dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Setup Environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Fill in credentials in `.env`. See [.env.example](.env.example) for details.
 
-## Learn More
+### Run Development Server
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Server runs at `http://localhost:3000`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Run Tests
 
-## Deploy on Vercel
+```bash
+# Run all tests
+pnpm test
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Watch mode
+pnpm test -- --watch
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# UI dashboard
+pnpm test:ui
+```
+
+### Test with cURL
+
+Start the dev server, then:
+
+```bash
+curl -X POST http://localhost:3000/api/rates \
+  -H "Content-Type: application/json" \
+  -d '{
+    "transactionReference": "TXN-001",
+    "shipment": {
+      "shipper": {
+        "name": "John Shipper",
+        "company": "Shipper Corp",
+        "address": {
+          "addressLines": ["123 Main St"],
+          "city": "New York",
+          "state": "NY",
+          "postalCode": "10001",
+          "country": "US"
+        }
+      },
+      "recipient": {
+        "name": "Jane Receiver",
+        "company": "Receiver Inc",
+        "address": {
+          "addressLines": ["456 Oak Ave"],
+          "city": "Los Angeles",
+          "state": "CA",
+          "postalCode": "90001",
+          "country": "US"
+        }
+      },
+      "packages": [
+        {
+          "weight": { "value": 5, "unit": "LB" },
+          "dimensions": { "height": 10, "width": 10, "length": 10, "unit": "IN" }
+        }
+      ]
+    },
+    "providerIds": ["ups"]
+  }'
+```
+
+**Response:**
+
+```json
+{
+  "transactionReference": "TXN-001",
+  "ratedShipments": [
+    {
+      "carrierId": "ups",
+      "service": "Ground",
+      "price": { "amount": 15.5, "currency": "USD" },
+      "estimatedDelivery": "2025-02-20"
+    }
+  ]
+}
+```
+
+## Extending to New Carriers
+
+To add a new carrier like FedEx, USPS or DHL:
+
+1. Create `src/lib/carriers/{carrier}/provider.ts` implementing the `CarrierProvider` interface
+2. Add authentication logic if needed in `auth.ts`
+3. Create a mapper to convert carrier responses to our domain types
+4. Register the provider in `src/lib/carriers/factory.ts`
+5. Write integration tests
+
+No changes needed to the API endpoint or business logic—the factory pattern handles it automatically.
