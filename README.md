@@ -83,40 +83,7 @@ Start the dev server, then:
 ```bash
 curl -X POST http://localhost:3000/api/rates \
   -H "Content-Type: application/json" \
-  -d '{
-    "transactionReference": "TXN-001",
-    "shipment": {
-      "shipper": {
-        "name": "John Shipper",
-        "company": "Shipper Corp",
-        "address": {
-          "addressLines": ["123 Main St"],
-          "city": "New York",
-          "state": "NY",
-          "postalCode": "10001",
-          "country": "US"
-        }
-      },
-      "recipient": {
-        "name": "Jane Receiver",
-        "company": "Receiver Inc",
-        "address": {
-          "addressLines": ["456 Oak Ave"],
-          "city": "Los Angeles",
-          "state": "CA",
-          "postalCode": "90001",
-          "country": "US"
-        }
-      },
-      "packages": [
-        {
-          "weight": { "value": 5, "unit": "LB" },
-          "dimensions": { "height": 10, "width": 10, "length": 10, "unit": "IN" }
-        }
-      ]
-    },
-    "providerIds": ["ups"]
-  }'
+  -d '{"transactionReference":"TXN-001","shipment":{"shipper":{"name":"John Shipper","company":"Shipper Corp","address":{"addressLines":["123 Main St"],"city":"New York","state":"NY","postalCode":"10001","countryCode":"US"}},"shipTo":{"name":"Jane Receiver","company":"Receiver Inc","address":{"addressLines":["456 Oak Ave"],"city":"Los Angeles","state":"CA","postalCode":"90001","countryCode":"US"}},"packages":[{"weight":{"value":"5","unit":"LB"},"dimensions":{"height":"10","width":"10","length":"10","unit":"IN"}}]},"providerIds":["ups"]}'
 ```
 
 **Response:**
