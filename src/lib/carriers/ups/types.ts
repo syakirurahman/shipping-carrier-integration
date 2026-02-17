@@ -1,3 +1,14 @@
+export type UPSAuthToken = {
+  token_type: string;
+  issued_at: string;
+  client_id: string;
+  access_token: string;
+  scope: string;
+  expires_in: number;
+  refresh_count: string;
+  status: string;
+};
+
 export type UPSUnitOfMeasurement = {
   Code?: string;
   Description?: string | null;

@@ -1,3 +1,5 @@
+import type { CarrierId } from "./carriers";
+
 export type CurrencyAmount = {
   currency: string;
   value: string;
@@ -86,12 +88,11 @@ export type GuaranteedDelivery = {
 
 export type RatedShipment = {
   providerId: CarrierId;
-  service: { code?: string; description?: string };
+  service?: { code?: string; description?: string };
   totalCharges: CurrencyAmount;
   packages?: RatedPackage[];
   timeInTransit?: TimeInTransit;
   guaranteedDelivery?: GuaranteedDelivery;
-  raw?: unknown;
 };
 
 export type RateResponse = {
@@ -100,5 +101,3 @@ export type RateResponse = {
   alerts?: Alert[];
   ratedShipments: RatedShipment[];
 };
-
-export type CarrierId = string;
